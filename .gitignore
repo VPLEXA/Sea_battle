@@ -1,0 +1,68 @@
+# Build output
+bin/
+obj/
+out/
+
+# Published output
+publish/
+*.publish/
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+packages/
+.nuget/
+nuget.config.local
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.sln.ide/
+
+# JetBrains Rider
+.idea/
+*.DotSettings.user
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+
+# Avalonia generated code
+**/*.g.cs
+**/*.g.i.cs
+
+# OS
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Secrets & environment
+.env
+.env.local
+appsettings.Local.json
+appsettings.*.local.json
+
+# Session storage (PlayerIdStorage)
+session.json
+
+# Temporary self-contained publish (local dev only)
+/tmp/sea_pub/
+
+# Claude Code
+.claude/

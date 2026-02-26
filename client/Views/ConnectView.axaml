@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Client.ViewModels"
+             x:Class="Client.Views.ConnectView"
+             x:DataType="vm:ConnectViewModel">
+
+    <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Width="380">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="24"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="МОРСКОЙ БОЙ"
+                   FontSize="32" FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   Foreground="#1a73e8"/>
+
+        <TextBlock Grid.Row="2"
+                   Text="Имя игрока"
+                   FontSize="14" Foreground="#555"/>
+
+        <TextBox Grid.Row="4"
+                 Text="{Binding PlayerName}"
+                 Watermark="Введите ваше имя"
+                 IsEnabled="{Binding !IsConnecting}"/>
+
+        <TextBlock Grid.Row="6"
+                   Text="Адрес сервера"
+                   FontSize="14" Foreground="#555"/>
+
+        <TextBox Grid.Row="8"
+                 Text="{Binding ServerUrl}"
+                 Watermark="http://localhost:5000/gamehub"
+                 IsEnabled="{Binding !IsConnecting}"/>
+
+        <Button Grid.Row="10"
+                Content="Подключиться"
+                Command="{Binding ConnectCommand}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                IsEnabled="{Binding !IsConnecting}"
+                Padding="0,10"/>
+
+        <TextBlock Grid.Row="10"
+                   Text="{Binding ErrorMessage}"
+                   Foreground="Red"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="0,44,0,0"/>
+    </Grid>
+</UserControl>

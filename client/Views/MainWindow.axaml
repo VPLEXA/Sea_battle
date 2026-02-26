@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Client.ViewModels"
+        x:Class="Client.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Морской Бой"
+        Width="1100" Height="750"
+        MinWidth="900" MinHeight="600">
+
+    <ContentControl Content="{Binding CurrentView}" />
+</Window>

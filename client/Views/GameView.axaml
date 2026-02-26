@@ -1,0 +1,444 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Client.ViewModels"
+             x:Class="Client.Views.GameView"
+             x:DataType="vm:GameViewModel"
+             Background="#eceff1">
+
+    <Grid Margin="10" ColumnDefinitions="*,10,*,10,270">
+
+        <!-- ═══════════════════════════════════════ -->
+        <!--           МОЁ ПОЛЕ (левая секция)        -->
+        <!-- ═══════════════════════════════════════ -->
+        <Border Grid.Column="0"
+                Background="White"
+                BorderBrush="#1565c0"
+                BorderThickness="2"
+                CornerRadius="10">
+
+            <Grid RowDefinitions="Auto,1,*" Margin="0">
+
+                <Border Grid.Row="0"
+                        Background="#1565c0"
+                        CornerRadius="8,8,0,0"
+                        Padding="12,10">
+                    <TextBlock Text="{Binding PlayerName}"
+                               FontSize="15" FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                </Border>
+
+                <Rectangle Grid.Row="1" Fill="#1565c0" Height="1"/>
+
+                <Grid Grid.Row="2" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto" Margin="12">
+
+                    <!-- ── Панель расстановки кораблей ── -->
+                    <Border Grid.Row="0"
+                            IsVisible="{Binding IsPlacingShips}"
+                            Background="#e3f2fd"
+                            BorderBrush="#90caf9"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8">
+                        <StackPanel Spacing="6">
+
+                            <!-- Кнопка ориентации -->
+                            <Button Content="{Binding OrientationLabel}"
+                                    Command="{Binding ToggleOrientationCommand}"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="8,6" FontSize="13"
+                                    FontWeight="SemiBold"/>
+
+                            <!-- Список кораблей -->
+                            <ItemsControl ItemsSource="{Binding ShipsToPlace}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ShipSizeInfo">
+                                        <Border Margin="0,2"
+                                                CornerRadius="5"
+                                                Padding="8,6"
+                                                Background="{Binding RowBackground}">
+                                            <Grid ColumnDefinitions="20,80,*,40">
+
+                                                <!-- Индикатор -->
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding IndicatorText}"
+                                                           Foreground="{Binding IndicatorForeground}"
+                                                           FontSize="13" FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Center"/>
+
+                                                <!-- Название -->
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Name}"
+                                                           FontSize="13"
+                                                           VerticalAlignment="Center"/>
+
+                                                <!-- Визуализация корабля -->
+                                                <ItemsControl Grid.Column="2"
+                                                              ItemsSource="{Binding Cells}"
+                                                              VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" Spacing="2"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Width="16" Height="16"
+                                                                    Background="#2c3e50"
+                                                                    CornerRadius="2"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <!-- Счётчик расставлено/всего -->
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding CountText}"
+                                                           FontSize="13" Foreground="#546e7a"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Right"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ── Сетка с координатами ── -->
+                    <Grid Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="18"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Буквы столбцов -->
+                        <ItemsControl Grid.Row="0" Grid.Column="1"
+                                      ItemsSource="{Binding ColLabels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" Columns="10" Width="320"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontSize="10" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="#546e7a"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Цифры строк -->
+                        <ItemsControl Grid.Row="1" Grid.Column="0"
+                                      ItemsSource="{Binding RowLabels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="10" Columns="1" Height="320"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontSize="10" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="#546e7a"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Поле -->
+                        <Border Grid.Row="1" Grid.Column="1"
+                                Background="#2c3e50"
+                                CornerRadius="2">
+                            <ItemsControl ItemsSource="{Binding MyBoard}" Width="320" Height="320">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="10" Columns="10"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CellViewModel">
+                                        <Border Background="{Binding CellColor}"
+                                                Margin="1"
+                                                CornerRadius="1"
+                                                Cursor="Hand"
+                                                PointerPressed="OnCellPointerPressed"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </Grid>
+
+                    <!-- ── Кнопки управления расстановкой ── -->
+                    <StackPanel Grid.Row="4"
+                                IsVisible="{Binding IsPlacingShips}"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                        <Button Content="✕ Сбросить"
+                                Command="{Binding ResetPlacementCommand}"
+                                Padding="10,7" FontSize="13"/>
+                        <Button Content="✓ Готов!"
+                                Command="{Binding PlaceShipsCommand}"
+                                Padding="10,7" FontSize="13"
+                                Background="#43a047" Foreground="White"/>
+                    </StackPanel>
+
+                    <!-- ── Статус ── -->
+                    <Border Grid.Row="6"
+                            Background="#f5f5f5"
+                            BorderBrush="#e0e0e0"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,6">
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   FontSize="13" TextWrapping="Wrap"
+                                   Foreground="#37474f"/>
+                    </Border>
+
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!--       ПОЛЕ ПРОТИВНИКА (центр)            -->
+        <!-- ═══════════════════════════════════════ -->
+        <Border Grid.Column="2"
+                Background="White"
+                BorderBrush="#b71c1c"
+                BorderThickness="2"
+                CornerRadius="10">
+
+            <Grid RowDefinitions="Auto,1,*" Margin="0">
+
+                <Border Grid.Row="0"
+                        Background="#b71c1c"
+                        CornerRadius="8,8,0,0"
+                        Padding="12,10">
+                    <TextBlock Text="{Binding OpponentName}"
+                               FontSize="15" FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                </Border>
+
+                <Rectangle Grid.Row="1" Fill="#b71c1c" Height="1"/>
+
+                <Grid Grid.Row="2" RowDefinitions="Auto,8,Auto,8,Auto" Margin="12">
+
+                    <!-- Инфо о ходе — мой ход -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" IsVisible="{Binding IsMyTurn}">
+                        <Border Grid.Column="0"
+                                Background="#e8f5e9" BorderBrush="#66bb6a"
+                                BorderThickness="1" CornerRadius="4" Padding="8,6">
+                            <TextBlock Text="{Binding TurnInfo}"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="#2e7d32"/>
+                        </Border>
+                        <Border Grid.Column="1"
+                                Background="#fff3e0" BorderBrush="#ffb74d"
+                                BorderThickness="1" CornerRadius="4"
+                                Padding="8,6" Margin="8,0,0,0">
+                            <TextBlock Text="{Binding TimerSeconds, StringFormat='⏱ {0}с'}"
+                                       FontSize="13" FontWeight="Bold" Foreground="#e65100"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Инфо о ходе — ход противника -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" IsVisible="{Binding !IsMyTurn}">
+                        <Border Grid.Column="0"
+                                Background="#ffebee" BorderBrush="#ef9a9a"
+                                BorderThickness="1" CornerRadius="4" Padding="8,6">
+                            <TextBlock Text="{Binding TurnInfo}"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="#c62828"/>
+                        </Border>
+                        <Border Grid.Column="1"
+                                Background="#fff3e0" BorderBrush="#ffb74d"
+                                BorderThickness="1" CornerRadius="4"
+                                Padding="8,6" Margin="8,0,0,0">
+                            <TextBlock Text="{Binding TimerSeconds, StringFormat='⏱ {0}с'}"
+                                       FontSize="13" FontWeight="Bold" Foreground="#e65100"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Предупреждение об отключении -->
+                    <Border Grid.Row="0"
+                            IsVisible="{Binding OpponentDisconnected}"
+                            Background="#fff8e1"
+                            BorderBrush="#ffc107"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,6">
+                        <TextBlock Text="⚠ Противник отключился, ожидаем..."
+                                   FontSize="13" Foreground="#f57f17"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <!-- ── Сетка противника с координатами ── -->
+                    <Grid Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="18"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Буквы столбцов -->
+                        <ItemsControl Grid.Row="0" Grid.Column="1"
+                                      ItemsSource="{Binding ColLabels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" Columns="10" Width="320"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontSize="10" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="#546e7a"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Цифры строк -->
+                        <ItemsControl Grid.Row="1" Grid.Column="0"
+                                      ItemsSource="{Binding RowLabels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="10" Columns="1" Height="320"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontSize="10" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="#546e7a"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Поле противника -->
+                        <Border Grid.Row="1" Grid.Column="1"
+                                Background="#2c3e50"
+                                CornerRadius="2">
+                            <ItemsControl ItemsSource="{Binding OpponentBoard}" Width="320" Height="320">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="10" Columns="10"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CellViewModel">
+                                        <Border Background="{Binding CellColor}"
+                                                Margin="1"
+                                                CornerRadius="1"
+                                                Cursor="Hand"
+                                                PointerPressed="OnCellPointerPressed"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </Grid>
+
+                    <!-- Конец игры -->
+                    <Border Grid.Row="4"
+                            IsVisible="{Binding GameOver}"
+                            CornerRadius="6" Padding="12,10"
+                            Background="#e8f5e9"
+                            BorderBrush="#a5d6a7" BorderThickness="2">
+                        <TextBlock Text="{Binding GameOverMessage}"
+                                   FontSize="20" FontWeight="Bold"
+                                   Foreground="#1b5e20"
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!--            ЧАТ (правая секция)           -->
+        <!-- ═══════════════════════════════════════ -->
+        <Border Grid.Column="4"
+                Background="White"
+                BorderBrush="#424242"
+                BorderThickness="2"
+                CornerRadius="10">
+
+            <Grid RowDefinitions="Auto,1,*,Auto" Margin="0">
+
+                <Border Grid.Row="0"
+                        Background="#424242"
+                        CornerRadius="8,8,0,0"
+                        Padding="12,10">
+                    <TextBlock Text="💬 Чат"
+                               FontSize="15" FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                </Border>
+
+                <Rectangle Grid.Row="1" Fill="#424242" Height="1"/>
+
+                <ScrollViewer Grid.Row="2"
+                              VerticalScrollBarVisibility="Auto"
+                              Margin="8,8,8,0">
+                    <ItemsControl ItemsSource="{Binding ChatMessages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#f5f5f5"
+                                        BorderBrush="#e0e0e0"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="8,5"
+                                        Margin="0,3">
+                                    <TextBlock Text="{Binding}"
+                                               TextWrapping="Wrap"
+                                               FontSize="12"
+                                               Foreground="#212121"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Border Grid.Row="3"
+                        BorderBrush="#e0e0e0"
+                        BorderThickness="0,1,0,0"
+                        Padding="8">
+                    <Grid ColumnDefinitions="*,8,Auto">
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding ChatInput}"
+                                 Watermark="Написать сообщение..."
+                                 CornerRadius="4"/>
+                        <Button Grid.Column="2"
+                                Content="→"
+                                Command="{Binding SendChatCommand}"
+                                FontSize="16" FontWeight="Bold"
+                                Width="40" Height="34"
+                                Padding="0"
+                                HorizontalContentAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Border>
+
+    </Grid>
+</UserControl>
